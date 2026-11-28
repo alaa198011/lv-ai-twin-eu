@@ -1,0 +1,12 @@
+Forecast (mean over episodes):
+             WAPE_AI  WAPE_persistence  WAPE_movavg  peak_err_AI  peak_err_persistence
+horizon_min                                                                           
+5            19.9032           21.5224      25.7586       1.0491                1.0034
+15           27.3849           32.7851      32.7993       1.1531                1.0835
+30           29.3595           38.3765      35.8507       1.1984                1.2293
+
+Overload detection:
+              tp     fp    fn  events  detected  lead_sum_min  lead_n  precision  recall  mean_lead_min
+detector                                                                                               
+AI         11997  28233   736     606       606       13038.0     606      0.298   0.942         21.515
+threshold   3562    223  9171     606       285           0.0     285      0.941   0.280          0.000

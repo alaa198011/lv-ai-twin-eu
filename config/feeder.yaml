@@ -1,0 +1,85 @@
+# SECOND-NETWORK STUDY: IEEE European Low Voltage Test Feeder (IEEE PES), rebuilt in this package's explicit-neutral
+# style (lvtwin/eu_network.py, lvtwin/engine_eu.py). The original 100 kVA / 24-node feeder file is kept, unused, as
+# config/feeder_original_100kVA_3bus.yaml.txt. Every value that differs from it is marked  # RETUNED  and listed,
+# with its reason, in EU_STUDY.md. All of them were fixed before any test-seed run.
+network:
+  type: european_lv           # 906 buses, 905 lines, 10 linecodes, 55 single-phase customers (published files)
+  source_pu: 1.05             # published source setting (11 kV x 1.05), not changed
+  source_isc3_A: 3000         # published
+  source_isc1_A: 5            # published
+  reearth_ohm: 10.0           # neutral re-earthed at every customer connection (PME style)  # RETUNED (was one 10 ohm earth at the feeder end)
+  fault_bus_map: {}           # case 11 (faults on b2/b3) is not run on this feeder
+transformer:
+  kva: 100                    # substitute for the published 800 kVA substation unit, sized for this one feeder  # RETUNED (published: 800)
+  kv_hv: 11.0
+  kv_lv: 0.416                # published LV voltage  # RETUNED (was 0.4) -> rated phase current 138.8 A (was 144.3 A)
+  pct_r: 1.2                  # same transformer data as the original study
+  pct_x: 4.0
+  pct_noload: 0.24
+  neutral_ground_ohm: 0.01
+source:
+  mva_sc3: 57.2               # = 3000 A at 11 kV (published), kept for reference only
+feeder:                       # not used by the European engine (lines come from network/european_lv/)
+  segment_length_m: 0
+  r_ohm_per_km: 0
+  x_self_ohm_per_km: 0
+  x_mutual_ohm_per_km: 0
+  remote_earth_ohm: 10.0
+load_pf: 0.95                 # published load power factor (same as the original)
+thermal:                       # unchanged (IEC 60076-7, ONAN distribution transformer)
+  delta_theta_or: 55.0
+  hgr: 23.0
+  R: 5.0
+  x: 0.8
+  y: 1.6
+  tau_o_min: 180.0
+  tau_w_min: 4.0
+  k11: 1.0
+  k21: 1.0
+  k22: 2.0
+  theta_h_ref: 98.0
+# ---------------------------------------------------------------- consumers
+# One node per published customer, on its published bus and phase (21 on A, 19 on B, 15 on C).
+# Classes are given in load-number order on each phase by cycling the pattern below (same 8-slot mix as the
+# original: 2 x 3ph/critical, 3 x critical, 2 x flexible, 1 x non-critical -> ~25 % switchable).
+class_pattern_per_phase: [c3ph, critical, flexible, critical, c3ph, critical, flexible, non_critical]   # RETUNED (new key)
+phase_kw_at_1pu: 31.6         # phase load (kW) equal to the phase rating at pf 0.95 (33.3 kVA x 0.95)  # RETUNED (new key; original nodes summed to 31.5)
+node_classes:                 # kw is not used on this feeder: each node's nominal kW = phase_kw_at_1pu / nodes on its phase
+  c3ph:         {kw: 0, priority: critical,     supply: 3ph, load_type: electronic, min_on_s: 300, min_off_s: 300}
+  critical:     {kw: 0, priority: critical,     supply: 1ph, load_type: resistive,  min_on_s: 300, min_off_s: 300}
+  flexible:     {kw: 0, priority: flexible,     supply: 1ph, load_type: resistive,  min_on_s: 300, min_off_s: 300}
+  non_critical: {kw: 0, priority: non_critical, supply: 1ph, load_type: motor,      min_on_s: 300, min_off_s: 300}
+nodes_per_phase: []           # not used on this feeder
+# ---------------------------------------------------------------- fixed operating limits (same for all levels)
+limits:
+  phase_current_max_pu: 1.00        # unchanged (pu of rated phase current, now 138.8 A)
+  phase_current_hard_pu: 1.20       # unchanged
+  transformer_loading_max_pct: 100
+  neutral_current_max_A: 69.4       # 50 % of rated phase current, same rule as the original  # RETUNED (was 72.0)
+  unbalance_max_pct: 20.0
+  v_min_pu: 0.862                   # EN 50160: 207 V on the 240.2 V (0.416 kV) base  # RETUNED (was 0.90 x 230.9 V = 207.8 V)
+  v_max_pu: 1.053                   # EN 50160: 253 V on the 240.2 V base  # RETUNED (was 1.10 x 230.9 V = 254.0 V)
+  hotspot_max_C: 120.0
+  overload_max_duration_s: 1800
+  loss_limit_pct: 5.0
+# ---------------------------------------------------------------- Level 1 rules (unchanged)
+level1:
+  control_period_s: 1
+  min_action_interval_s: 10
+  shed_on_loading: 1.00
+  shed_persist_s: 10
+  restore_below_loading: 0.85
+  restore_persist_s: 60
+  max_ops_per_load_per_h: 4
+  flex_recovery_extra_frac: 1.0
+# ---------------------------------------------------------------- Part 2 phase-change rules (unchanged)
+phase_change:
+  min_improvement_pu: 0.03
+  min_dwell_s: 600
+  max_changes_per_node_per_h: 2
+  receiving_phase_max_pu: 0.92
+  imbalance_trigger_pct: 15.0
+  imbalance_persist_s: 120
+  gate_timing_margin_s: 15
+  break_before_make_s: 1
+  cost_weights: {imbalance: 1.0, neutral: 1.0, loading: 2.0, switching: 0.02, interruption: 0.05}

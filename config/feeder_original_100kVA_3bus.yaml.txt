@@ -1,0 +1,74 @@
+# Common virtual electrical model and fixed operating limits.
+# Shared by every level (0, 1, 1-P2, 2-R, 2) and every case. Nothing here is changed by any AI model.
+transformer:
+  kva: 100              # rated apparent power
+  kv_hv: 11.0           # delta primary
+  kv_lv: 0.4            # wye secondary, neutral brought out (Dyn11)
+  pct_r: 1.2            # total %R (load loss at rated current = 1.2 kW)
+  pct_x: 4.0
+  pct_noload: 0.24      # no-load loss 0.24 kW (R = load loss / no-load loss = 5, matches the thermal model)
+  neutral_ground_ohm: 0.01
+source:
+  mva_sc3: 100
+feeder:
+  segment_length_m: 100       # three 100 m segments, buses b1..b3, 4-wire, full-size neutral
+  r_ohm_per_km: 0.21          # ~150 mm2 Al, also the neutral
+  x_self_ohm_per_km: 0.25
+  x_mutual_ohm_per_km: 0.18
+  remote_earth_ohm: 10.0      # neutral re-earthed at the feeder end (b3)
+load_pf: 0.95
+thermal:                       # IEC 60076-7 difference equations, ONAN distribution transformer
+  delta_theta_or: 55.0
+  hgr: 23.0
+  R: 5.0
+  x: 0.8
+  y: 1.6
+  tau_o_min: 180.0
+  tau_w_min: 4.0
+  k11: 1.0
+  k21: 1.0
+  k22: 2.0
+  theta_h_ref: 98.0            # non-upgraded paper: V = 2^((theta_h - 98)/6)
+# ---------------------------------------------------------------- consumers
+# priority: critical (never shed by control), flexible (deferred; energy caught up later), non_critical (shed; energy lost)
+# supply: 1ph or 3ph. Only 3ph nodes can ever be switchable (Part 2). Load type is recorded; all are modelled as constant P.
+node_classes:
+  c3ph:         {kw: 4.5, priority: critical,     supply: 3ph, load_type: electronic, min_on_s: 300, min_off_s: 300}
+  critical:     {kw: 4.0, priority: critical,     supply: 1ph, load_type: resistive,  min_on_s: 300, min_off_s: 300}
+  flexible:     {kw: 3.5, priority: flexible,     supply: 1ph, load_type: resistive,  min_on_s: 300, min_off_s: 300}
+  non_critical: {kw: 3.5, priority: non_critical, supply: 1ph, load_type: motor,      min_on_s: 300, min_off_s: 300}
+# 8 nodes per home phase, 24 in total; 31.5 kW per phase at multiplier 1.0 (~100 % of the 33.3 kVA phase rating).
+nodes_per_phase: [c3ph, c3ph, critical, critical, critical, flexible, flexible, non_critical]
+# ---------------------------------------------------------------- fixed operating limits (same for all levels)
+limits:
+  phase_current_max_pu: 1.00        # phase current limit (pu of rated phase current 144.3 A)
+  phase_current_hard_pu: 1.20       # hard limit: any second above this is a limit violation
+  transformer_loading_max_pct: 100
+  neutral_current_max_A: 72.0       # assumption: 50 % of rated phase current
+  unbalance_max_pct: 20.0           # NEMA-style max deviation from mean
+  v_min_pu: 0.90                    # EN 50160 style +/-10 %
+  v_max_pu: 1.10
+  hotspot_max_C: 120.0              # IEC 60076-7 normal cyclic loading limit for distribution transformers
+  overload_max_duration_s: 1800     # continuous time above 1.0 pu that counts as a violation
+  loss_limit_pct: 5.0               # acceptable losses as % of energy delivered (reporting only)
+# ---------------------------------------------------------------- Level 1 rules (fixed; identical in Level 1 and Level 1-P2)
+level1:
+  control_period_s: 1
+  min_action_interval_s: 10         # no simultaneous actions / reconnections
+  shed_on_loading: 1.00             # act when a phase exceeds 1.00 pu ...
+  shed_persist_s: 10                # ... for 10 s
+  restore_below_loading: 0.85       # deadband: restore only below 0.85 pu, and only if the predicted phase after restore < 0.85
+  restore_persist_s: 60
+  max_ops_per_load_per_h: 4         # shed + restore operations per load per hour
+  flex_recovery_extra_frac: 1.0     # deferred energy caught up at up to 2x normal draw
+# ---------------------------------------------------------------- Part 2 phase-change rules (Level 2-R and Level 2 only)
+phase_change:
+  min_improvement_pu: 0.03          # cost reduction needed before a move (in pu-equivalent of the cost function)
+  min_dwell_s: 600
+  max_changes_per_node_per_h: 2
+  receiving_phase_max_pu: 0.92      # receiving phase must stay below this after the move (estimated, with margin)
+  imbalance_trigger_pct: 15.0       # deadband: rebalance only when unbalance > 15 % ...
+  imbalance_persist_s: 120          # ... for 2 min, or when an overload is detected/predicted
+  gate_timing_margin_s: 15         # gate adds this to dwell/frequency windows (command delivery delay)
+  break_before_make_s: 1            # dead time, rounded up to one 1 s step (conservative)
+  cost_weights: {imbalance: 1.0, neutral: 1.0, loading: 2.0, switching: 0.02, interruption: 0.05}

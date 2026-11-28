@@ -1,0 +1,27 @@
+[training] estimator calibration on 47 training episodes
+[training] 140 train + 30 validation Level 0 episodes at 10 s
+[training] done in 8.9 min; model 1acd106b56f1
+[EU test] 216 runs to do (0 already done), 4 workers
+[EU test] 10/216 done, 4.6 min elapsed, ~95.4 min left
+[EU test] 20/216 done, 8.8 min elapsed, ~86.1 min left
+[EU test] 30/216 done, 15.0 min elapsed, ~92.9 min left
+[EU test] 40/216 done, 18.6 min elapsed, ~81.9 min left
+[EU test] 50/216 done, 23.9 min elapsed, ~79.4 min left
+[EU test] 60/216 done, 30.0 min elapsed, ~78.0 min left
+[EU test] 70/216 done, 33.5 min elapsed, ~70.0 min left
+[EU test] 80/216 done, 39.2 min elapsed, ~66.6 min left
+[EU test] 90/216 done, 44.9 min elapsed, ~62.8 min left
+[EU test] 100/216 done, 48.4 min elapsed, ~56.1 min left
+[EU test] 110/216 done, 53.4 min elapsed, ~51.4 min left
+[EU test] 120/216 done, 59.1 min elapsed, ~47.3 min left
+[EU test] 130/216 done, 62.6 min elapsed, ~41.4 min left
+[EU test] 140/216 done, 67.8 min elapsed, ~36.8 min left
+[EU test] 150/216 done, 73.4 min elapsed, ~32.3 min left
+[EU test] 160/216 done, 78.3 min elapsed, ~27.4 min left
+[EU test] 170/216 done, 84.2 min elapsed, ~22.8 min left
+[EU test] 180/216 done, 89.7 min elapsed, ~17.9 min left
+[EU test] 190/216 done, 95.7 min elapsed, ~13.1 min left
+[EU test] 200/216 done, 101.6 min elapsed, ~8.1 min left
+[EU test] 210/216 done, 108.8 min elapsed, ~3.1 min left
+[EU test] 216/216 done, 112.4 min elapsed, ~0.0 min left
+[EU test] finished in 112.4 min -> /root/work/eu/lv_ai_twin_eu_lv/results/eu_study/runs.csv

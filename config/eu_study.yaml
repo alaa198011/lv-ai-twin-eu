@@ -1,0 +1,18 @@
+# European LV feeder study: reduced run matrix. Fixed on 27 Nov 2026 before any test-seed run.
+# Seeds use the same formula and bases as config/study.yaml (test 1900000 + 1000*case + i; train 100000...; val 500000...).
+# Pilot seeds (1400000 series) were used only to check that the engine runs and to time it; no setting below or in
+# config/feeder.yaml was chosen from a pilot or test result.
+levels_part1: [L0, L1]
+levels_part2: [L1P2, L2R, L2]
+cases_part1: [1, 4, 5, 8, 9]            # balanced, one heavy phase, two heavy phases, all heavy, repeated overloads
+cases_part2: [1, 4, 5, 8, 9, 12, 13, 14] # plus measurement faults, communication loss, switching failures
+case15: true                             # unsafe-request challenge, Level 2 only (as in the main study)
+n_test: 6                                # paired seeds per case (main study: 20)
+n_case15: 12                             # main study: 60
+training_cases: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]   # case 11 (faults on the original buses b2/b3) has no equivalent here
+train_per_case: 14
+val_per_case: 3
+training_dt_s: 10
+duration_h: 24
+not_run: {2: training only, 3: training only, 6: training only, 7: training only, 10: training only,
+          11: fault buses are specific to the original 3-bus feeder}

@@ -1,0 +1,43 @@
+[
+  {
+    "scope": "Phase imbalance",
+    "cases": [
+      4,
+      5
+    ],
+    "n": 8,
+    "pairs_either_switched": 8,
+    "pairs_both_switched": 8,
+    "equal_vuf_pairs": 7,
+    "difference": -7.687383854239338e-07,
+    "ci90_pp": [
+      -2.2251736833595534e-06,
+      6.876969125116861e-07
+    ],
+    "margin_pp": null,
+    "p_raw": null,
+    "p_holm": null,
+    "met": null
+  },
+  {
+    "scope": "Disturbances",
+    "cases": [
+      12,
+      13,
+      14
+    ],
+    "n": 12,
+    "pairs_either_switched": 12,
+    "pairs_both_switched": 12,
+    "equal_vuf_pairs": 4,
+    "difference": -0.005223970746265097,
+    "ci90_pp": [
+      -0.013041306097336211,
+      0.0025933646048060177
+    ],
+    "margin_pp": null,
+    "p_raw": null,
+    "p_holm": null,
+    "met": null
+  }
+]

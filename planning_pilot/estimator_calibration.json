@@ -1,0 +1,13 @@
+{
+  "c_I": 1.0672218206921038,
+  "c_V": 0.08644528654230041,
+  "margin_I_pu": 0.07748268737906427,
+  "training_margin_I_pu": 0.07748268737906427,
+  "configured_margin_floor_I_pu": 0.0,
+  "margin_V_pu": 0.016688763101618688,
+  "margin_N_A": 10.693393483479596,
+  "n_samples": 22763,
+  "engine": "opendss",
+  "residual_I_p99_9": 0.032482687379064276,
+  "note": "Linear sensitivity estimator; coefficients and 99.9th-percentile error margins calibrated from phase residuals of training-only shadow power-flow solves, plus measurement noise."
+}

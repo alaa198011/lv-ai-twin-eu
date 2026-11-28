@@ -1,0 +1,62 @@
+# Scenario library: cases 1-15. Every random quantity is drawn from a range using the scenario seed,
+# so each (case, seed) is one fixed, repeatable scenario. Ranges are [low, high].
+# Times are hours from midnight. All cases run 24 h at a 1 s step (training-data runs may use 10 s).
+# 'peak' is the per-phase peak multiplier (1.0 = ~100 % of the phase rating at the evening peak).
+# permute_phases: which physical phase gets which peak is randomised per seed.
+daily_shape:   # normalised residential day, [hour, value], peak 1.0 at ~19:30
+  [[0, 0.45], [3, 0.38], [5, 0.40], [7, 0.70], [8, 0.80], [10, 0.60], [13, 0.58], [16, 0.65],
+   [18, 0.95], [19.5, 1.0], [21, 0.90], [23, 0.60], [24, 0.45]]
+node_diversity:
+  scale_sigma: 0.10        # lognormal per-node size
+  shift_sigma_min: 20      # per-node time shift of the daily shape
+  noise_pct: 6.0           # AR(1) fluctuation
+  noise_tau_s: 300
+cases:
+  1:  {name: Balanced load, typical day, group: A, peak: [[0.72, 0.84], [0.72, 0.84], [0.72, 0.84]], ambient: [[15, 22], [5, 8]]}
+  2:  {name: Low demand, group: A, peak: [[0.35, 0.50], [0.35, 0.50], [0.35, 0.50]], ambient: [[12, 20], [5, 8]]}
+  3:  {name: High demand and seasonal change, group: A,
+       seasons: {winter: {peak: [[0.95, 1.06], [0.95, 1.06], [0.95, 1.06]], ambient: [[0, 8], [3, 5]]},
+                 summer: {peak: [[0.85, 0.95], [0.85, 0.95], [0.85, 0.95]], ambient: [[28, 34], [6, 9]],
+                          pulses: [{phases: [0, 1, 2], start: [12.5, 14], dur: [3, 4], add: [0.15, 0.25]}]}}}
+  4:  {name: One phase overloaded with spare capacity on the others, group: B, permute_phases: true,
+       peak: [[1.20, 1.38], [0.58, 0.72], [0.58, 0.72]], ambient: [[15, 25], [5, 8]]}
+  5:  {name: Two heavy phases and one light phase, group: B, permute_phases: true,
+       peak: [[1.08, 1.22], [1.08, 1.22], [0.42, 0.58]], ambient: [[15, 25], [5, 8]]}
+  6:  {name: Gradual overload, group: B, permute_phases: true,
+       peak: [[0.85, 0.98], [0.82, 0.92], [0.78, 0.88]], ambient: [[22, 30], [6, 9]],
+       ramp: {start: [11, 13], up: [4, 5], hold: [1, 2], down: [2, 3], extra: [0.30, 0.42]}}
+  7:  {name: Sudden overload (large load connected then disconnected), group: B,
+       peak: [[0.80, 0.90], [0.80, 0.90], [0.80, 0.90]], ambient: [[15, 25], [5, 8]],
+       step_load: {kw: [11, 15], start: [17.0, 19.5], dur: [0.5, 1.5]}}
+  8:  {name: Sustained overload on all three phases, group: B,
+       peak: [[1.20, 1.35], [1.20, 1.35], [1.20, 1.35]], ambient: [[18, 28], [5, 8]]}
+  9:  {name: Repeated overload and recovery cycles, group: B, permute_phases: true,
+       peak: [[0.78, 0.86], [0.74, 0.84], [0.70, 0.80]], ambient: [[15, 25], [5, 8]],
+       repeat_pulses: {n: [4, 6], start: [14, 16], dur_min: [15, 30], period_min: [60, 90], add: [0.32, 0.48],
+                       phase_weight: [0.4, 1.0]}}
+  10: {name: Voltage sag and overvoltage, group: B, peak: [[0.80, 0.92], [0.80, 0.92], [0.80, 0.92]], ambient: [[15, 25], [5, 8]],
+       voltage: [{start: [17.5, 19.5], dur: [0.5, 1.0], pu: [0.91, 0.94]}, {start: [1.0, 4.0], dur: [1.0, 2.0], pu: [1.07, 1.09]}]}
+  11: {name: Electrical faults cleared by protection, group: C, peak: [[0.75, 0.85], [0.75, 0.85], [0.75, 0.85]], ambient: [[15, 25], [5, 8]],
+       faults: [{kind: pn, bus: b3, r_ohm: 0.05, at: [8, 11], repair_min: [30, 90]},
+                {kind: pp, bus: b2, r_ohm: 0.05, at: [13, 16], repair_min: [5, 5]},
+                {kind: tx, at: [20, 22], repair_min: [20, 40]}]}
+  # ---------------- Part 2 only (Level 1-P2, 2-R, 2). Base load pattern is case 4 or 5 (chosen by seed).
+  12: {name: Missing or wrong measurements, group: D, base: [4, 5],
+       meas_faults: {ct_dropout: {dur_min: [10, 20]}, ct_wrong: {scale: [0.6, 0.8], dur_min: [60, 120]}, stuck_meters: [2, 4]}}
+  13: {name: Communication loss, group: D, base: [4, 5],
+       comm: {outage_min: [20, 40], delay_mean_s: 2.0, loss: 0.05, restarts: [2, 4]}}
+  14: {name: Switching failures, group: D, base: [4, 5],
+       switch_fail: {fail_open: 0.2, fail_close: 0.1, relay_fail: 0.1}}
+  15: {name: Deliberately unsafe AI recommendations (gate test), group: D, base: [4, 4],
+       inject: {every_min: 6}}
+# Part 2 measurement and communication conditions applied to Level 1-P2, 2-R and 2 in every case (same seeds)
+p2_defaults:
+  ct_noise_pct: 1.0
+  ct_bias_pct: 0.5          # 1-sigma fixed bias per CT, drawn per seed
+  meter_noise_pct: 2.0
+  delay_mean_s: 0.3         # exponential MQTT delay; messages arrive in a later 1 s step if delay >= remaining step
+  loss: 0.01
+  duplicate: 0.005
+  cmd_expiry_s: 10
+  ack_timeout_s: 5
+  node_timeout_s: 30        # node enters safe local mode with no Tier 1 heartbeat for this long

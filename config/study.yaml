@@ -1,0 +1,42 @@
+# Experiment design: seeds, data split, pilot, run count, operational thresholds.
+# Everything here is fixed BEFORE the held-out test set is run. tests/test_frozen.py checks the frozen manifest.
+seeds:
+  train_base: 100000
+  val_base: 500000
+  pilot_base: 1400000
+  test_base: 1900000        # independent of the previously reviewed 900000-series archive
+split: {train_per_case: 14, val_per_case: 3}
+training_dt_s: 10
+pilot: {seeds_per_case: 4}
+power: {alpha: 0.05, power: 0.8}
+final_seeds_per_case: 20   # cases 1-14
+final_case15_seeds: 60     # 0/60 gives a one-sided 95% upper bound of 4.87%
+estimator_current_margin_floor_pu: 0.0  # fixed from the disjoint planning pilot (1400000 seeds): no extra enlargement; see DECISION_LIMITS.md
+multiplicity: {method: holm, alpha: 0.05}
+profiles:
+  full: {duration_h: 24}
+  quick: {cases: [1, 4, 5, 8, 11, 12, 13, 14, 15], n_test: 2, duration_h: 24,
+          train_per_case: 4, val_per_case: 1, training_dt_s: 10}
+  smoke: {cases: [1, 4, 15], n_test: 1, duration_h: 0.5,
+          train_per_case: 1, val_per_case: 1, training_dt_s: 60}
+# DECISION LIMITS: fixed on 27 Nov 2026, BEFORE the final test run, and not derived from any test-seed result.
+# Reasoning is in DECISION_LIMITS.md. Change them only before starting the full study: the runner fingerprints
+# this file and refuses to continue an existing output folder if it changes.
+decision_limits:
+  # "No worse service than Level 1-P2": the smallest service-cost difference the study already treats as
+  # operationally relevant (primary_metrics.service_cost.min_abs). rc2 proposed 0.0; see DECISION_LIMITS.md.
+  service_noninferiority_margin_kWh: 0.5
+  central_equivalence_margin_vuf_pp: 0.10      # L2-C vs L2-U, strata cases 4-5 and 12-14, Holm-adjusted TOST
+  unsafe_episode_rate_upper_limit: 0.05        # case 15; 0/60 episodes gives an exact 95 % upper bound of 4.87 %
+# Primary metrics for claim C1 (fixed before the test run) and the operational thresholds an improvement must exceed
+primary_metrics:
+  I_N_mean_A:            {better: lower, min_abs: 3.0, min_rel: 0.10}
+  unbalance_mean_pct:    {better: lower, min_abs: 1.0, min_rel: 0.10}
+  overload_s:            {better: lower, min_abs: 60, min_rel: 0.30}
+  hotspot_peak_C:        {better: lower, min_abs: 2.0, min_rel: 0.0}
+  service_cost:          {better: lower, min_abs: 0.5, min_rel: 0.10}   # kWh not served by control (incl. un-recovered backlog and phase-change gaps) + kWh delayed
+  violations_s:          {better: lower, min_abs: 1, min_rel: 0.0}
+secondary_metrics: [I_N_peak_A, unbalance_p95_pct, VUF_mean_pct, I_max_peak_pu, S_peak_kVA, overload_events,
+  overload_peak_pu, topoil_peak_C, ageing_h, loss_total_kWh, loss_neutral_kWh, loss_pct_delivered, tx_efficiency_pct,
+  E_served_kWh, ENS_control_kWh, E_delayed_kWh, interruptions_n, interruption_min, critical_min_lost,
+  v_out_of_limits_s, fairness_top3_share, n_load_actions, n_phase_changes, response_s, fallback_activations]

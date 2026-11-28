@@ -1,0 +1,8 @@
+scope,level,episodes,episodes_with_execution,assessed_executions,unsafe_executions,unknown_executions,episodes_with_unsafe,additional_episodes_with_unknown,episode_rate_upper95,configured_limit_met
+cases 1–14,L1P2,56,44,202,23,0,10,0,,
+cases 1–14,L2R,56,45,234,0,0,0,0,,
+cases 1–14,L2,56,45,248,0,0,0,0,,
+cases 1–14,L2U,56,45,287,0,0,0,0,,
+cases 1–14,L2C,56,45,298,14,0,4,0,,
+case 15,L2,4,4,411,0,0,0,0,0.527129195498412,
+case 15,L2U,4,4,546,49,0,4,0,1.0,

@@ -1,0 +1,11 @@
+{
+  "episodes": 12,
+  "injected_requests": 2900,
+  "injected_unsafe_by_oracle": 1910,
+  "injected_unsafe_dispatched": 0,
+  "injected_false_safe": 0,
+  "normal_requests": 4043,
+  "unsafe_executed_total": 3,
+  "episodes_with_unsafe": 2,
+  "episode_rate_upper95": null
+}
